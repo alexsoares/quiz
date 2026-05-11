@@ -1,0 +1,369 @@
+{
+  "locale": "pt-BR",
+  "version": "1.0.0",
+  "total": 45,
+  "questions": [
+    {
+      "id": "q001",
+      "level": "beginner",
+      "category": "conceitos-basicos",
+      "statement": "GitHub Copilot substitui totalmente a necessidade de revisão humana de código.",
+      "answer": false,
+      "explanation": "Copilot acelera a criação de código, mas revisão humana continua essencial para garantir qualidade, segurança e aderência ao contexto do negócio."
+    },
+    {
+      "id": "q002",
+      "level": "beginner",
+      "category": "valor-de-negocio",
+      "statement": "Copilot pode aumentar produtividade em tarefas repetitivas, como criar estruturas iniciais de funções.",
+      "answer": true,
+      "explanation": "Uma das maiores vantagens é reduzir esforço em tarefas mecânicas, liberando tempo para decisões de maior valor."
+    },
+    {
+      "id": "q003",
+      "level": "beginner",
+      "category": "limitacoes-expectativas",
+      "statement": "Toda sugestão do Copilot já está pronta para produção sem necessidade de validação.",
+      "answer": false,
+      "explanation": "As sugestões precisam ser validadas, testadas e adaptadas, pois podem conter erros lógicos, falhas de segurança ou inadequação ao sistema."
+    },
+    {
+      "id": "q004",
+      "level": "beginner",
+      "category": "boas-praticas",
+      "statement": "Validar a saída gerada pelo Copilot antes de aceitar é uma boa prática.",
+      "answer": true,
+      "explanation": "A validação evita incorreções e melhora aprendizado do time sobre quando aceitar, editar ou rejeitar uma sugestão."
+    },
+    {
+      "id": "q005",
+      "level": "beginner",
+      "category": "conceitos-basicos",
+      "statement": "Copilot só é útil para profissionais seniores e não ajuda iniciantes.",
+      "answer": false,
+      "explanation": "Iniciantes também se beneficiam com exemplos e explicações, desde que mantenham pensamento crítico e revisão ativa."
+    },
+    {
+      "id": "q006",
+      "level": "beginner",
+      "category": "valor-de-negocio",
+      "statement": "Copilot pode apoiar a escrita de testes, documentação e código de apoio em diferentes linguagens.",
+      "answer": true,
+      "explanation": "A ferramenta ajuda em múltiplos tipos de artefato, não apenas no código de produção, acelerando o fluxo de entrega."
+    },
+    {
+      "id": "q007",
+      "level": "beginner",
+      "category": "limitacoes-expectativas",
+      "statement": "Copilot garante conformidade automática com padrões internos da empresa em qualquer situação.",
+      "answer": false,
+      "explanation": "Padrões internos variam entre equipes e precisam ser reforçados por revisão, lint, testes e políticas de engenharia."
+    },
+    {
+      "id": "q008",
+      "level": "beginner",
+      "category": "boas-praticas",
+      "statement": "Prompts mais claros e específicos tendem a gerar sugestões mais úteis.",
+      "answer": true,
+      "explanation": "Objetivo, contexto e restrições bem definidos aumentam a probabilidade de respostas alinhadas ao que você precisa."
+    },
+    {
+      "id": "q009",
+      "level": "beginner",
+      "category": "conceitos-basicos",
+      "statement": "Copilot funciona como apoio à decisão, não como responsabilidade final pela entrega.",
+      "answer": true,
+      "explanation": "A responsabilidade sobre arquitetura, segurança e resultado final permanece com a equipe e com os responsáveis técnicos."
+    },
+    {
+      "id": "q010",
+      "level": "beginner",
+      "category": "seguranca-privacidade",
+      "statement": "É recomendável inserir dados sensíveis em prompts para obter respostas mais precisas.",
+      "answer": false,
+      "explanation": "Dados sensíveis devem ser protegidos. Sempre siga políticas internas de privacidade, segurança da informação e compliance."
+    },
+    {
+      "id": "q011",
+      "level": "beginner",
+      "category": "valor-de-negocio",
+      "statement": "Um dos benefícios de Copilot é reduzir tempo de tarefas repetitivas e aumentar foco em problemas complexos.",
+      "answer": true,
+      "explanation": "Ao automatizar partes rotineiras, o time consegue dedicar mais energia à solução de problemas de maior impacto."
+    },
+    {
+      "id": "q012",
+      "level": "beginner",
+      "category": "limitacoes-expectativas",
+      "statement": "Se a sugestão compila, isso significa que a lógica está correta para qualquer cenário.",
+      "answer": false,
+      "explanation": "Compilar não garante correção funcional. É necessário validar regras de negócio, casos de borda e comportamento esperado."
+    },
+    {
+      "id": "q013",
+      "level": "beginner",
+      "category": "boas-praticas",
+      "statement": "Revisão em par ou code review continua importante ao usar código assistido por IA.",
+      "answer": true,
+      "explanation": "Processos de revisão ajudam a detectar problemas e manter padrões de qualidade, mesmo com apoio de IA no desenvolvimento."
+    },
+    {
+      "id": "q014",
+      "level": "beginner",
+      "category": "conceitos-basicos",
+      "statement": "Copilot só pode ser usado para escrever código e não contribui em tarefas de aprendizado.",
+      "answer": false,
+      "explanation": "Além de gerar código, pode sugerir abordagens, exemplos e explicações que apoiam estudo e compreensão técnica."
+    },
+    {
+      "id": "q015",
+      "level": "beginner",
+      "category": "boas-praticas",
+      "statement": "Adoção responsável de Copilot inclui orientar usuários sobre limites, riscos e boas práticas.",
+      "answer": true,
+      "explanation": "Treinamento e governança ajudam a capturar valor com segurança, reduzindo uso inadequado e expectativas irreais."
+    },
+
+    {
+      "id": "q016",
+      "level": "intermediate",
+      "category": "boas-praticas",
+      "statement": "Quanto melhor o contexto fornecido no prompt, maior a chance de receber uma sugestão alinhada.",
+      "answer": true,
+      "explanation": "Contexto sobre objetivo, entrada, saída e restrições direciona a geração e tende a melhorar precisão e utilidade."
+    },
+    {
+      "id": "q017",
+      "level": "intermediate",
+      "category": "qualidade-revisao",
+      "statement": "Aceitar sugestões sem teste pode introduzir regressões e bugs no sistema.",
+      "answer": true,
+      "explanation": "Sem validação adequada, erros podem passar despercebidos e afetar confiabilidade, manutenção e experiência do usuário."
+    },
+    {
+      "id": "q018",
+      "level": "intermediate",
+      "category": "boas-praticas",
+      "statement": "Prompts vagos geralmente geram respostas mais precisas do que prompts objetivos.",
+      "answer": false,
+      "explanation": "Prompts vagos aumentam ambiguidade. Instruções claras costumam produzir respostas mais coerentes com o problema real."
+    },
+    {
+      "id": "q019",
+      "level": "intermediate",
+      "category": "valor-de-negocio",
+      "statement": "Copilot pode apoiar a criação de documentação técnica e testes automatizados.",
+      "answer": true,
+      "explanation": "É comum usar Copilot para rascunhar documentação, cenários de teste e estrutura inicial de testes unitários."
+    },
+    {
+      "id": "q020",
+      "level": "intermediate",
+      "category": "limitacoes-expectativas",
+      "statement": "Toda sugestão gerada por IA deve ser aceita para manter produtividade alta.",
+      "answer": false,
+      "explanation": "Produtividade sustentável depende de seleção crítica das sugestões, evitando retrabalho e problemas de qualidade."
+    },
+    {
+      "id": "q021",
+      "level": "intermediate",
+      "category": "qualidade-revisao",
+      "statement": "Verificar complexidade e legibilidade da sugestão é parte da revisão de qualidade.",
+      "answer": true,
+      "explanation": "Código difícil de ler ou manter aumenta custo futuro. Qualidade inclui clareza, simplicidade e consistência."
+    },
+    {
+      "id": "q022",
+      "level": "intermediate",
+      "category": "seguranca-privacidade",
+      "statement": "Trechos com autenticação e autorização merecem revisão extra, mesmo quando sugeridos pelo Copilot.",
+      "answer": true,
+      "explanation": "Áreas sensíveis exigem atenção redobrada para evitar falhas de segurança e garantir conformidade com requisitos internos."
+    },
+    {
+      "id": "q023",
+      "level": "intermediate",
+      "category": "qualidade-revisao",
+      "statement": "Se o código gerado passa em um teste superficial, não é necessário revisar casos de borda.",
+      "answer": false,
+      "explanation": "Casos de borda são fonte comum de defeitos. Cobertura de testes deve incluir entradas inválidas e limites de domínio."
+    },
+    {
+      "id": "q024",
+      "level": "intermediate",
+      "category": "boas-praticas",
+      "statement": "Dividir o problema em etapas menores pode melhorar a qualidade das respostas do Copilot.",
+      "answer": true,
+      "explanation": "Solicitações incrementais tornam o objetivo mais controlável e permitem validar cada parte antes de seguir."
+    },
+    {
+      "id": "q025",
+      "level": "intermediate",
+      "category": "limitacoes-expectativas",
+      "statement": "Copilot sempre entende automaticamente regras específicas de negócio sem que elas sejam descritas.",
+      "answer": false,
+      "explanation": "Regras de negócio precisam ser explicitadas. Sem contexto adequado, a sugestão pode divergir do comportamento esperado."
+    },
+    {
+      "id": "q026",
+      "level": "intermediate",
+      "category": "boas-praticas",
+      "statement": "Solicitar exemplos com restrições técnicas explícitas ajuda a reduzir respostas genéricas.",
+      "answer": true,
+      "explanation": "Restrições como framework, versão, estilo e critérios de aceitação orientam respostas mais úteis ao cenário real."
+    },
+    {
+      "id": "q027",
+      "level": "intermediate",
+      "category": "qualidade-revisao",
+      "statement": "Comparar alternativas sugeridas pode levar a uma solução melhor do que aceitar a primeira opção.",
+      "answer": true,
+      "explanation": "Avaliar múltiplas abordagens permite selecionar melhor compromisso entre desempenho, legibilidade e manutenção."
+    },
+    {
+      "id": "q028",
+      "level": "intermediate",
+      "category": "seguranca-privacidade",
+      "statement": "Nunca é necessário revisar dependências sugeridas por Copilot, pois elas são sempre seguras.",
+      "answer": false,
+      "explanation": "Dependências devem ser avaliadas quanto a manutenção, vulnerabilidades, licença e aderência aos padrões da empresa."
+    },
+    {
+      "id": "q029",
+      "level": "intermediate",
+      "category": "valor-de-negocio",
+      "statement": "Métricas de adoção e qualidade ajudam a avaliar o impacto real de Copilot na equipe.",
+      "answer": true,
+      "explanation": "Sem métricas, é difícil separar percepção de ganho real. Indicadores orientam decisões de melhoria contínua."
+    },
+    {
+      "id": "q030",
+      "level": "intermediate",
+      "category": "limitacoes-expectativas",
+      "statement": "Usar Copilot elimina a necessidade de conhecimento técnico da equipe ao longo do tempo.",
+      "answer": false,
+      "explanation": "Conhecimento técnico continua indispensável para avaliar soluções, tomar decisões e sustentar qualidade de longo prazo."
+    },
+
+    {
+      "id": "q031",
+      "level": "advanced",
+      "category": "governanca-compliance",
+      "statement": "Mesmo com IA assistindo o desenvolvimento, políticas de segurança e compliance continuam obrigatórias.",
+      "answer": true,
+      "explanation": "Ferramentas de IA não substituem governança. Normas e controles internos seguem válidos para reduzir riscos legais e operacionais."
+    },
+    {
+      "id": "q032",
+      "level": "advanced",
+      "category": "seguranca-privacidade",
+      "statement": "Dados sensíveis podem ser compartilhados livremente em prompts se o ganho de produtividade compensar.",
+      "answer": false,
+      "explanation": "Exposição de dados sensíveis pode violar políticas e leis. Segurança e privacidade não devem ser flexibilizadas por conveniência."
+    },
+    {
+      "id": "q033",
+      "level": "advanced",
+      "category": "qualidade-revisao",
+      "statement": "Saídas de IA devem ser analisadas considerando legibilidade, manutenção e custo de evolução.",
+      "answer": true,
+      "explanation": "Código tecnicamente funcional pode ser ruim para manutenção. Qualidade inclui sustentabilidade ao longo do ciclo de vida."
+    },
+    {
+      "id": "q034",
+      "level": "advanced",
+      "category": "qualidade-revisao",
+      "statement": "Copilot elimina completamente a necessidade de testes automatizados em times maduros.",
+      "answer": false,
+      "explanation": "Testes automatizados continuam essenciais para prevenir regressões e validar comportamento esperado em mudanças frequentes."
+    },
+    {
+      "id": "q035",
+      "level": "advanced",
+      "category": "governanca-compliance",
+      "statement": "Uso responsável inclui atenção a licenças e conformidade quando aplicável ao contexto da empresa.",
+      "answer": true,
+      "explanation": "Conformidade jurídica e política de uso de componentes devem ser observadas para evitar riscos de propriedade intelectual."
+    },
+    {
+      "id": "q036",
+      "level": "advanced",
+      "category": "seguranca-privacidade",
+      "statement": "É aceitável ignorar revisão de segurança em código gerado para scripts internos sem exposição externa.",
+      "answer": false,
+      "explanation": "Scripts internos também podem causar incidentes. Princípios de segurança devem ser aplicados de acordo com criticidade e impacto."
+    },
+    {
+      "id": "q037",
+      "level": "advanced",
+      "category": "engenharia-de-software",
+      "statement": "Arquitetura e decisões de design devem continuar sob responsabilidade humana, mesmo com assistência de IA.",
+      "answer": true,
+      "explanation": "Decisões arquiteturais envolvem trade-offs de negócio e tecnologia que exigem contexto amplo e accountability humana."
+    },
+    {
+      "id": "q038",
+      "level": "advanced",
+      "category": "engenharia-de-software",
+      "statement": "Quando uma sugestão funciona localmente, não é necessário validar impacto em desempenho e escalabilidade.",
+      "answer": false,
+      "explanation": "Funcionamento local não garante comportamento em carga real. Avaliação de desempenho e escalabilidade é obrigatória."
+    },
+    {
+      "id": "q039",
+      "level": "advanced",
+      "category": "governanca-compliance",
+      "statement": "Padronizar diretrizes de uso de IA por equipe ajuda a reduzir riscos e inconsistências de entrega.",
+      "answer": true,
+      "explanation": "Diretrizes claras alinham expectativas, reforçam boas práticas e melhoram previsibilidade de qualidade entre times."
+    },
+    {
+      "id": "q040",
+      "level": "advanced",
+      "category": "qualidade-revisao",
+      "statement": "Code review de código gerado por IA deve avaliar também clareza da intenção e não apenas sintaxe.",
+      "answer": true,
+      "explanation": "Boa revisão considera semântica, domínio de negócio e facilidade de manutenção, além de aspectos sintáticos."
+    },
+    {
+      "id": "q041",
+      "level": "advanced",
+      "category": "seguranca-privacidade",
+      "statement": "Sugestões com criptografia e autenticação podem ser aplicadas sem validação especializada.",
+      "answer": false,
+      "explanation": "Assuntos de segurança exigem revisão especializada, pois pequenos erros podem gerar vulnerabilidades severas."
+    },
+    {
+      "id": "q042",
+      "level": "advanced",
+      "category": "engenharia-de-software",
+      "statement": "Adicionar verificações estáticas e pipelines de qualidade reduz riscos em código assistido por IA.",
+      "answer": true,
+      "explanation": "Lint, análise estática, testes e gates de CI ajudam a detectar problemas cedo e manter padrões técnicos consistentes."
+    },
+    {
+      "id": "q043",
+      "level": "advanced",
+      "category": "governanca-compliance",
+      "statement": "Adoção corporativa de Copilot dispensa treinamento, pois a ferramenta é autoexplicativa.",
+      "answer": false,
+      "explanation": "Treinamento orienta uso seguro e eficiente, reduzindo risco operacional e melhorando retorno sobre investimento."
+    },
+    {
+      "id": "q044",
+      "level": "advanced",
+      "category": "engenharia-de-software",
+      "statement": "Documentar decisões tomadas ao adaptar sugestões de IA ajuda auditoria e manutenção futura.",
+      "answer": true,
+      "explanation": "Rastreabilidade técnica facilita entendimento histórico, acelera troubleshooting e melhora governança de mudanças."
+    },
+    {
+      "id": "q045",
+      "level": "advanced",
+      "category": "qualidade-revisao",
+      "statement": "Mesmo em cenários avançados, validação funcional contra requisitos é indispensável para aceitar sugestões.",
+      "answer": true,
+      "explanation": "Aceitação responsável depende de comprovar aderência aos requisitos funcionais e não funcionais definidos pelo projeto."
+    }
+  ]
+}
