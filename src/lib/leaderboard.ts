@@ -1,4 +1,10 @@
+import {
+  FunctionsFetchError,
+  FunctionsHttpError,
+  FunctionsRelayError,
+} from '@supabase/supabase-js'
 import { isSupabaseConfigured, supabase } from './supabase'
+import type { AnswerResult, GameMode } from './quiz'
 
 export type LeaderboardEntry = {
   nickname: string
@@ -14,10 +20,60 @@ export type SupabaseConnectionStatus =
   | 'not-configured'
   | 'unreachable'
 
+export type SaveLeaderboardStatus =
+  | 'saved-remote'
+  | 'saved-local'
+  | 'validation-error'
+  | 'duplicate'
+  | 'rate-limited'
+  | 'failed'
+
+export type SaveLeaderboardPayload = {
+  nickname: string
+  mode: GameMode
+  answers: AnswerResult[]
+  localEntry: LeaderboardEntry
+}
+
+export type SaveLeaderboardResult = {
+  status: SaveLeaderboardStatus
+  entry?: LeaderboardEntry
+  message: string
+}
+
+type RemoteLeaderboardEntry = {
+  nickname: string
+  score: number
+  correct_answers: number
+  total_questions: number
+  duration_sec: number
+  created_at: string
+}
+
+type RemoteSaveResponse = {
+  entry: RemoteLeaderboardEntry
+}
+
 const STORAGE_KEY = 'quiz_leaderboard'
 
+const toLeaderboardEntry = (item: RemoteLeaderboardEntry): LeaderboardEntry => ({
+  nickname: item.nickname,
+  score: item.score,
+  correctAnswers: item.correct_answers,
+  totalQuestions: item.total_questions,
+  durationSec: item.duration_sec,
+  createdAt: item.created_at,
+})
+
 const readLocalLeaderboard = (): LeaderboardEntry[] => {
-  const raw = localStorage.getItem(STORAGE_KEY)
+  let raw: string | null = null
+
+  try {
+    raw = localStorage.getItem(STORAGE_KEY)
+  } catch {
+    return []
+  }
+
   if (!raw) {
     return []
   }
@@ -35,7 +91,12 @@ const readLocalLeaderboard = (): LeaderboardEntry[] => {
 }
 
 const writeLocalLeaderboard = (entries: LeaderboardEntry[]) => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries))
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries))
+    return true
+  } catch {
+    return false
+  }
 }
 
 const sortLeaderboard = (entries: LeaderboardEntry[]) =>
@@ -60,32 +121,131 @@ export const getSupabaseConnectionStatus = async (): Promise<SupabaseConnectionS
   return error ? 'unreachable' : 'connected'
 }
 
-export const saveLeaderboardEntry = async (
+const saveLocalLeaderboardEntry = (
   entry: LeaderboardEntry,
-): Promise<boolean> => {
-  if (isSupabaseConfigured && supabase) {
-    const { error } = await supabase.from('leaderboard').insert({
-      nickname: entry.nickname,
-      score: entry.score,
-      correct_answers: entry.correctAnswers,
-      total_questions: entry.totalQuestions,
-      duration_sec: entry.durationSec,
-      created_at: entry.createdAt,
-    })
+  message: string,
+): SaveLeaderboardResult => {
+  const local = readLocalLeaderboard()
+  const next = sortLeaderboard([...local, entry]).slice(0, 50)
 
-    if (!error) {
-      return true
+  if (!writeLocalLeaderboard(next)) {
+    return {
+      status: 'failed',
+      message: 'Nao foi possivel salvar o ranking local neste navegador.',
     }
   }
 
-  const local = readLocalLeaderboard()
-  const next = sortLeaderboard([...local, entry]).slice(0, 50)
-  writeLocalLeaderboard(next)
-  return true
+  return {
+    status: 'saved-local',
+    entry,
+    message,
+  }
 }
 
-export const fetchLeaderboard = async (limit = 10): Promise<LeaderboardEntry[]> => {
-  if (isSupabaseConfigured && supabase) {
+export const saveLeaderboardEntry = async (
+  payload: SaveLeaderboardPayload,
+): Promise<SaveLeaderboardResult> => {
+  if (!isSupabaseConfigured || !supabase) {
+    return saveLocalLeaderboardEntry(
+      payload.localEntry,
+      'Ranking online indisponivel. Resultado salvo localmente neste navegador.',
+    )
+  }
+
+  try {
+    const { data, error } = await supabase.functions.invoke<RemoteSaveResponse>(
+      'submit-leaderboard',
+      {
+        body: {
+          nickname: payload.nickname,
+          mode: payload.mode,
+          answers: payload.answers.map((item) => ({
+            questionId: item.questionId,
+            userAnswer: item.userAnswer,
+            responseTimeMs: item.responseTimeMs,
+          })),
+        },
+      },
+    )
+
+    if (!error && data?.entry) {
+      return {
+        status: 'saved-remote',
+        entry: toLeaderboardEntry(data.entry),
+        message: 'Nickname salvo no ranking global.',
+      }
+    }
+
+    if (error instanceof FunctionsFetchError || error instanceof FunctionsRelayError) {
+      return saveLocalLeaderboardEntry(
+        payload.localEntry,
+        'Ranking online indisponivel. Resultado salvo localmente neste navegador.',
+      )
+    }
+
+    if (error instanceof FunctionsHttpError) {
+      let remoteMessage = 'Nao foi possivel salvar no ranking.'
+
+      try {
+        const errorPayload = (await error.context.json()) as { error?: string }
+        if (typeof errorPayload.error === 'string' && errorPayload.error.trim()) {
+          remoteMessage = errorPayload.error
+        }
+      } catch {
+        // Keep the default message if the function response cannot be parsed.
+      }
+
+      if (error.context.status === 400) {
+        return {
+          status: 'validation-error',
+          message: remoteMessage,
+        }
+      }
+
+      if (error.context.status === 409) {
+        return {
+          status: 'duplicate',
+          message: remoteMessage,
+        }
+      }
+
+      if (error.context.status === 429) {
+        return {
+          status: 'rate-limited',
+          message: remoteMessage,
+        }
+      }
+
+      if (error.context.status >= 500) {
+        return saveLocalLeaderboardEntry(
+          payload.localEntry,
+          'Ranking online indisponivel. Resultado salvo localmente neste navegador.',
+        )
+      }
+
+      return {
+        status: 'failed',
+        message: remoteMessage,
+      }
+    }
+
+    return {
+      status: 'failed',
+      message: 'Nao foi possivel salvar no ranking.',
+    }
+  } catch {
+    return saveLocalLeaderboardEntry(
+      payload.localEntry,
+      'Ranking online indisponivel. Resultado salvo localmente neste navegador.',
+    )
+  }
+}
+
+export const fetchLeaderboard = async (
+  limit = 10,
+  options?: { forceLocal?: boolean },
+): Promise<LeaderboardEntry[]> => {
+  if (!options?.forceLocal && isSupabaseConfigured && supabase) {
     const { data, error } = await supabase
       .from('leaderboard')
       .select('nickname, score, correct_answers, total_questions, duration_sec, created_at')
@@ -94,14 +254,7 @@ export const fetchLeaderboard = async (limit = 10): Promise<LeaderboardEntry[]> 
       .limit(limit)
 
     if (!error && data) {
-      return data.map((item) => ({
-        nickname: item.nickname,
-        score: item.score,
-        correctAnswers: item.correct_answers,
-        totalQuestions: item.total_questions,
-        durationSec: item.duration_sec,
-        createdAt: item.created_at,
-      }))
+      return data.map(toLeaderboardEntry)
     }
   }
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import './App.css'
 import {
   fetchLeaderboard,
@@ -7,44 +7,17 @@ import {
   type LeaderboardEntry,
   type SupabaseConnectionStatus,
 } from './lib/leaderboard'
-
-type Level = 'beginner' | 'intermediate' | 'advanced'
-type GameMode = Level | 'all'
-
-type Question = {
-  id: string
-  level: Level
-  category: string
-  statement: string
-  answer: boolean
-  explanation: string
-}
-
-type QuestionsFile = {
-  locale: string
-  version: string
-  total: number
-  questions: Question[]
-}
-
-type UserAnswer = boolean | null
-
-type AnswerResult = {
-  questionId: string
-  userAnswer: UserAnswer
-  isCorrect: boolean
-  responseTimeMs: number
-}
-
-const QUESTION_TIME_LIMIT = 15
-
-const levelLabel: Record<Level, string> = {
-  beginner: 'Iniciante',
-  intermediate: 'Intermediário',
-  advanced: 'Avançado',
-}
-
-const answerLabel = (value: boolean) => (value ? 'Verdadeiro' : 'Falso')
+import {
+  QUESTION_TIME_LIMIT,
+  answerLabel,
+  levelLabel,
+  type AnswerResult,
+  type GameMode,
+  type Level,
+  type Question,
+  type QuestionsFile,
+  type UserAnswer,
+} from './lib/quiz'
 
 function App() {
   const [allQuestions, setAllQuestions] = useState<Question[]>([])
@@ -65,6 +38,7 @@ function App() {
     useState<SupabaseConnectionStatus>('not-configured')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
     const loadData = async () => {
@@ -109,23 +83,6 @@ function App() {
     answers.reduce((sum, item) => sum + item.responseTimeMs, 0) / 1000,
   )
 
-  useEffect(() => {
-    if (!gameStarted || currentFeedback || isFinished) {
-      return
-    }
-
-    if (timeLeft <= 0) {
-      handleAnswer(null)
-      return
-    }
-
-    const timerId = window.setTimeout(() => {
-      setTimeLeft((prev) => prev - 1)
-    }, 1000)
-
-    return () => window.clearTimeout(timerId)
-  }, [gameStarted, timeLeft, currentFeedback, isFinished])
-
   const startGame = () => {
     setGameStarted(true)
     setCurrentIndex(0)
@@ -144,40 +101,69 @@ function App() {
     setCurrentIndex((prev) => prev + 1)
   }
 
-  const handleAnswer = (userAnswer: UserAnswer) => {
-    if (!currentQuestion || currentFeedback) {
+  const handleAnswer = useCallback(
+    (userAnswer: UserAnswer) => {
+      if (!currentQuestion || currentFeedback) {
+        return
+      }
+
+      const isCorrect = userAnswer === currentQuestion.answer
+      const responseTimeMs = (QUESTION_TIME_LIMIT - timeLeft) * 1000
+      const nextStreak = isCorrect ? streak + 1 : 0
+
+      const bonusTempo = isCorrect ? timeLeft * 2 : 0
+      const bonusStreak = isCorrect ? Math.max(nextStreak - 1, 0) * 10 : 0
+      const questionScore = isCorrect ? 100 + bonusTempo + bonusStreak : 0
+
+      const result: AnswerResult = {
+        questionId: currentQuestion.id,
+        userAnswer,
+        isCorrect,
+        responseTimeMs,
+      }
+
+      setAnswers((prev) => [...prev, result])
+      setStreak(nextStreak)
+      setScore((prev) => prev + questionScore)
+      setCurrentFeedback(result)
+    },
+    [currentFeedback, currentQuestion, streak, timeLeft],
+  )
+
+  useEffect(() => {
+    if (!gameStarted || currentFeedback || isFinished) {
       return
     }
 
-    const isCorrect = userAnswer === currentQuestion.answer
-    const responseTimeMs = (QUESTION_TIME_LIMIT - timeLeft) * 1000
-    const nextStreak = isCorrect ? streak + 1 : 0
-
-    const bonusTempo = isCorrect ? timeLeft * 2 : 0
-    const bonusStreak = isCorrect ? Math.max(nextStreak - 1, 0) * 10 : 0
-    const questionScore = isCorrect ? 100 + bonusTempo + bonusStreak : 0
-
-    const result: AnswerResult = {
-      questionId: currentQuestion.id,
-      userAnswer,
-      isCorrect,
-      responseTimeMs,
+    if (timeLeft <= 0) {
+      handleAnswer(null)
+      return
     }
 
-    setAnswers((prev) => [...prev, result])
-    setStreak(nextStreak)
-    setScore((prev) => prev + questionScore)
-    setCurrentFeedback(result)
-  }
+    const timerId = window.setTimeout(() => {
+      setTimeLeft((prev) => prev - 1)
+    }, 1000)
+
+    return () => window.clearTimeout(timerId)
+  }, [gameStarted, timeLeft, currentFeedback, isFinished, handleAnswer])
 
   const saveNickname = async () => {
-    if (!nickname.trim()) {
+    const normalizedNickname = nickname.trim()
+
+    if (!normalizedNickname) {
       setSaveStatus('Digite um nickname para salvar no ranking.')
       return
     }
 
+    if (normalizedNickname.length > 20) {
+      setSaveStatus('O nickname deve ter no maximo 20 caracteres.')
+      return
+    }
+
+    setIsSaving(true)
+
     const entry: LeaderboardEntry = {
-      nickname: nickname.trim(),
+      nickname: normalizedNickname,
       score,
       correctAnswers: totalCorrect,
       totalQuestions: selectedQuestions.length,
@@ -185,14 +171,26 @@ function App() {
       createdAt: new Date().toISOString(),
     }
 
-    const saved = await saveLeaderboardEntry(entry)
-    const top = await fetchLeaderboard(10)
-    setLeaderboard(top)
-    setSaveStatus(
-      saved
-        ? 'Nickname salvo com sucesso no ranking.'
-        : 'Não foi possível salvar no momento.',
-    )
+    try {
+      const result = await saveLeaderboardEntry({
+        nickname: normalizedNickname,
+        mode,
+        answers,
+        localEntry: entry,
+      })
+
+      if (result.status === 'saved-remote') {
+        const top = await fetchLeaderboard(10)
+        setLeaderboard(top)
+      } else if (result.status === 'saved-local') {
+        const top = await fetchLeaderboard(10, { forceLocal: true })
+        setLeaderboard(top)
+      }
+
+      setSaveStatus(result.message)
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   if (loading) {
@@ -329,7 +327,7 @@ function App() {
               onChange={(event) => setNickname(event.target.value)}
               placeholder="Seu nickname"
             />
-            <button className="btn" onClick={saveNickname} type="button">
+            <button className="btn" disabled={isSaving} onClick={saveNickname} type="button">
               Salvar
             </button>
           </div>
