@@ -19,6 +19,36 @@ import {
   type UserAnswer,
 } from './lib/quiz'
 
+const modeDescription: Record<GameMode, string> = {
+  all: 'Mistura todos os níveis em uma rodada completa.',
+  beginner: 'Perguntas introdutórias para aquecer.',
+  intermediate: 'Desafio equilibrado com mais contexto.',
+  advanced: 'Rodada mais técnica para quem quer ir além.',
+}
+
+type Theme = 'light' | 'dark'
+
+const THEME_STORAGE_KEY = 'quiz_theme'
+
+const getInitialTheme = (): Theme => {
+  if (typeof window === 'undefined') {
+    return 'light'
+  }
+
+  try {
+    const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY)
+    if (storedTheme === 'light' || storedTheme === 'dark') {
+      return storedTheme
+    }
+  } catch {
+    // Ignore storage issues and fall back to system preference.
+  }
+
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light'
+}
+
 function App() {
   const [allQuestions, setAllQuestions] = useState<Question[]>([])
   const [mode, setMode] = useState<GameMode>('all')
@@ -39,6 +69,7 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
+  const [theme, setTheme] = useState<Theme>(getInitialTheme)
 
   useEffect(() => {
     const loadData = async () => {
@@ -63,6 +94,17 @@ function App() {
 
     void loadData()
   }, [])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.documentElement.style.colorScheme = theme
+
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+    } catch {
+      // Ignore storage write failures and keep the active theme in memory.
+    }
+  }, [theme])
 
   const selectedQuestions = useMemo(() => {
     if (mode === 'all') {
@@ -194,11 +236,19 @@ function App() {
   }
 
   if (loading) {
-    return <main className="app">Carregando quiz...</main>
+    return (
+      <main className="app">
+        <section className="card state-card">Carregando quiz...</section>
+      </main>
+    )
   }
 
   if (error) {
-    return <main className="app">{error}</main>
+    return (
+      <main className="app">
+        <section className="card state-card">{error}</section>
+      </main>
+    )
   }
 
   const connectionLabel: Record<SupabaseConnectionStatus, string> = {
@@ -206,20 +256,75 @@ function App() {
     'not-configured': 'Supabase não configurado (fallback local)',
     unreachable: 'Supabase indisponível (fallback local)',
   }
+  const selectedModeLabel = mode === 'all' ? 'Completo' : levelLabel[mode]
+  const questionsByMode: Record<GameMode, number> = {
+    all: allQuestions.length,
+    beginner: allQuestions.filter((question) => question.level === 'beginner').length,
+    intermediate: allQuestions.filter((question) => question.level === 'intermediate').length,
+    advanced: allQuestions.filter((question) => question.level === 'advanced').length,
+  }
+  const remainingQuestions = Math.max(selectedQuestions.length - answers.length, 0)
+  const bestScore = leaderboard[0]?.score ?? 0
 
   return (
     <main className="app">
-      <header className="header">
-        <h1>Quiz Web - GitHub Copilot</h1>
-        <p>Timer por pergunta, feedback imediato e ranking com nickname.</p>
-        <span className={`connection-chip ${connectionStatus}`}>
-          {connectionLabel[connectionStatus]}
-        </span>
+      <header className="hero card">
+        <div className="hero-copy">
+          <p className="eyebrow">Quiz Web</p>
+          <h1>Aprenda GitHub Copilot com uma experiência mais envolvente.</h1>
+          <p className="hero-text">
+            Rodadas rápidas com timer, feedback imediato, pontuação por
+            desempenho e leaderboard online.
+          </p>
+        </div>
+
+        <div className="hero-meta">
+          <div className="hero-toolbar">
+            <span className={`connection-chip ${connectionStatus}`}>
+              {connectionLabel[connectionStatus]}
+            </span>
+            <button
+              aria-label={`Ativar modo ${theme === 'light' ? 'escuro' : 'claro'}`}
+              className="theme-toggle"
+              onClick={() => setTheme((current) => (current === 'light' ? 'dark' : 'light'))}
+              type="button"
+            >
+              <span className="theme-toggle-icon" aria-hidden="true">
+                {theme === 'light' ? '🌙' : '☀️'}
+              </span>
+              <span>{theme === 'light' ? 'Modo escuro' : 'Modo claro'}</span>
+            </button>
+          </div>
+
+          <div className="hero-stats">
+            <div className="hero-stat">
+              <span className="hero-stat-label">Modo atual</span>
+              <strong>{selectedModeLabel}</strong>
+            </div>
+            <div className="hero-stat">
+              <span className="hero-stat-label">Perguntas</span>
+              <strong>{questionsByMode[mode]}</strong>
+            </div>
+            <div className="hero-stat">
+              <span className="hero-stat-label">Melhor score</span>
+              <strong>{bestScore}</strong>
+            </div>
+          </div>
+        </div>
       </header>
 
       {!gameStarted ? (
-        <section className="card">
-          <h2>Escolha o modo</h2>
+        <section className="card setup-card">
+          <div className="section-heading">
+            <div>
+              <p className="section-kicker">Configuração</p>
+              <h2>Escolha o ritmo da rodada</h2>
+            </div>
+            <p className="meta">
+              Selecione um modo para ajustar dificuldade e quantidade de
+              perguntas.
+            </p>
+          </div>
           <div className="mode-grid" role="radiogroup" aria-label="Modo do quiz">
             {(['all', 'beginner', 'intermediate', 'advanced'] as const).map(
               (option) => {
@@ -228,31 +333,57 @@ function App() {
                 return (
                   <button
                     key={option}
-                    className={mode === option ? 'btn active' : 'btn'}
+                    className={mode === option ? 'mode-card active' : 'mode-card'}
                     onClick={() => setMode(option)}
                     type="button"
                   >
-                    {label}
+                    <span className="mode-card-title">{label}</span>
+                    <span className="mode-card-meta">
+                      {questionsByMode[option]} perguntas
+                    </span>
+                    <span className="mode-card-description">
+                      {modeDescription[option]}
+                    </span>
                   </button>
                 )
               },
             )}
           </div>
-          <button className="btn primary" onClick={startGame} type="button">
-            Iniciar
-          </button>
+
+          <div className="setup-footer">
+            <div className="setup-summary">
+              <span className="setup-summary-label">Seleção atual</span>
+              <strong>{selectedModeLabel}</strong>
+              <small>{modeDescription[mode]}</small>
+            </div>
+
+            <button className="btn primary" onClick={startGame} type="button">
+              Iniciar rodada
+            </button>
+          </div>
         </section>
       ) : null}
 
       {gameStarted && !isFinished && currentQuestion ? (
-        <section className="card">
-          <div className="row-between">
-            <strong>
+        <section className="card quiz-card">
+          <div className="quiz-topbar">
+            <div className="status-chip">
               Pergunta {currentIndex + 1}/{selectedQuestions.length}
-            </strong>
-            <span className={timeLeft <= 5 ? 'timer danger' : 'timer'}>
-              {timeLeft}s
-            </span>
+            </div>
+            <div className="quiz-stats">
+              <div className="mini-stat">
+                <span>Score</span>
+                <strong>{score}</strong>
+              </div>
+              <div className="mini-stat">
+                <span>Streak</span>
+                <strong>{streak}</strong>
+              </div>
+              <div className={`mini-stat timer-card ${timeLeft <= 5 ? 'danger' : ''}`}>
+                <span>Tempo</span>
+                <strong>{timeLeft}s</strong>
+              </div>
+            </div>
           </div>
 
           <div className="progress-wrap" aria-hidden="true">
@@ -264,23 +395,29 @@ function App() {
             />
           </div>
 
+          <div className="question-meta-row">
+            <span className="question-tag">{levelLabel[currentQuestion.level]}</span>
+            <span className="question-tag soft">
+              {remainingQuestions} restantes
+            </span>
+          </div>
+
           <p className="statement">{currentQuestion.statement}</p>
           <p className="meta">
-            Nível: {levelLabel[currentQuestion.level]} · Categoria:{' '}
-            {currentQuestion.category}
+            Categoria: {currentQuestion.category}
           </p>
 
           {!currentFeedback ? (
             <div className="actions">
               <button
-                className="btn"
+                className="btn answer-btn true"
                 onClick={() => handleAnswer(true)}
                 type="button"
               >
                 Verdadeiro
               </button>
               <button
-                className="btn"
+                className="btn answer-btn false"
                 onClick={() => handleAnswer(false)}
                 type="button"
               >
@@ -289,7 +426,7 @@ function App() {
             </div>
           ) : (
             <div className={currentFeedback.isCorrect ? 'feedback ok' : 'feedback error'}>
-              <p>
+              <p className="feedback-title">
                 {currentFeedback.isCorrect ? 'Resposta correta.' : 'Resposta incorreta.'}
               </p>
               {!currentFeedback.isCorrect ? (
@@ -309,14 +446,37 @@ function App() {
       ) : null}
 
       {isFinished ? (
-        <section className="card">
-          <h2>Resultado final</h2>
-          <p>
-            Acertos: {totalCorrect}/{selectedQuestions.length}
-          </p>
-          <p>Pontuação: {score}</p>
-          <p>Percentual: {scorePercent}%</p>
-          <p>Duração: {totalDurationSec}s</p>
+        <section className="card result-card">
+          <div className="section-heading">
+            <div>
+              <p className="section-kicker">Resultado final</p>
+              <h2>Rodada concluída</h2>
+            </div>
+            <p className="meta">
+              Seu desempenho já está pronto para entrar no ranking.
+            </p>
+          </div>
+
+          <div className="result-grid">
+            <div className="result-stat">
+              <span>Acertos</span>
+              <strong>
+                {totalCorrect}/{selectedQuestions.length}
+              </strong>
+            </div>
+            <div className="result-stat">
+              <span>Pontuação</span>
+              <strong>{score}</strong>
+            </div>
+            <div className="result-stat">
+              <span>Percentual</span>
+              <strong>{scorePercent}%</strong>
+            </div>
+            <div className="result-stat">
+              <span>Duração</span>
+              <strong>{totalDurationSec}s</strong>
+            </div>
+          </div>
 
           <div className="nickname-wrap">
             <label htmlFor="nickname">Salvar nickname no ranking</label>
@@ -327,7 +487,12 @@ function App() {
               onChange={(event) => setNickname(event.target.value)}
               placeholder="Seu nickname"
             />
-            <button className="btn" disabled={isSaving} onClick={saveNickname} type="button">
+            <button
+              className="btn primary"
+              disabled={isSaving}
+              onClick={saveNickname}
+              type="button"
+            >
               Salvar
             </button>
           </div>
@@ -341,19 +506,31 @@ function App() {
       ) : null}
 
       <section className="card">
-        <h2>Leaderboard</h2>
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">Ranking</p>
+            <h2>Leaderboard</h2>
+          </div>
+          <p className="meta">Top 10 pontuações mais rápidas e consistentes.</p>
+        </div>
         {leaderboard.length === 0 ? (
           <p className="meta">Sem pontuações ainda.</p>
         ) : (
           <ol className="leaderboard">
             {leaderboard.map((entry, index) => (
-              <li key={`${entry.nickname}-${entry.createdAt}-${index}`}>
-                <span>
-                  {entry.nickname} - {entry.score} pts
-                </span>
-                <small>
-                  {entry.correctAnswers}/{entry.totalQuestions} · {entry.durationSec}s
-                </small>
+              <li
+                className={index === 0 ? 'leaderboard-item is-top' : 'leaderboard-item'}
+                key={`${entry.nickname}-${entry.createdAt}-${index}`}
+              >
+                <div className="leaderboard-rank">#{index + 1}</div>
+                <div className="leaderboard-content">
+                  <span className="leaderboard-name">{entry.nickname}</span>
+                  <small>
+                    {entry.correctAnswers}/{entry.totalQuestions} acertos ·{' '}
+                    {entry.durationSec}s
+                  </small>
+                </div>
+                <strong className="leaderboard-score">{entry.score} pts</strong>
               </li>
             ))}
           </ol>
